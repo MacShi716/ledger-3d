@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f9d6b" />
+  <title>简单记账</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script type="module" crossorigin src="./assets/index-DhAMn0PA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CmlqgnLN.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="./icon.svg" alt="" width="28" height="28" /><span>简单记账</span></div>
+  <span class="pill" id="storeBadge" title="数据只存在这台设备的浏览器里">仅存本机</span>
+</header>
+
+<div id="sampleBar" class="banner" role="status"></div>
+
+<main class="grid">
+  <!-- 1. 记一笔 -->
+  <section class="card entry" id="entryCard" aria-labelledby="hEntry">
+    <h2 id="hEntry">记一笔</h2>
+    <form id="form" autocomplete="off">
+      <div class="amount-row">
+        <input id="amount" name="amount" type="text" inputmode="decimal" placeholder="实付金额" aria-label="实付金额" required />
+        <div class="seg" role="radiogroup" aria-label="币种" id="curSeg"></div>
+      </div>
+      <div class="chips" role="radiogroup" aria-label="类别" id="catSeg"></div>
+      <input id="name" name="name" type="text" maxlength="60" placeholder="买了什么 (例: 土豆 2kg)" aria-label="商品说明" />
+      <div class="two">
+        <label class="field">日期
+          <input id="date" name="date" type="date" />
+        </label>
+        <label class="field">返现备注 (可选)
+          <input id="cashback" name="cashback" type="text" maxlength="60" placeholder="例: 返现 ¥2" />
+        </label>
+      </div>
+      <p class="hint" id="dateHint">日期默认今天。留空也能记, 但没有日期的记录不会进周报和月报。</p>
+      <label class="check"><input type="checkbox" id="income" /> <span>这是收入 / 退款 (记为负数)</span></label>
+      <button class="btn primary" id="addBtn" type="submit"><span class="btn-label">添加</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <p class="hint">只记实付金额, 返现写在备注里。没有付款成功截图的, 先别当成已买。</p>
+    </form>
+
+    <details class="helper" id="helper" open>
+      <summary>小票 / 文本快速填单</summary>
+      <p class="hint">把支付页、订单、短信的文字粘贴进来, 本机用规则识别金额、币种、日期和类别, 填进上面的表单, 你核对后点「添加」。</p>
+      <textarea id="pasteText" rows="4" placeholder="例: 拼多多 实付款 ¥39.90 返现 2元 2026-12-10 新疆苹果 5斤"></textarea>
+      <div class="row">
+        <button class="btn" id="parseBtn" type="button">识别并填入表单</button>
+        <label class="btn ghost" for="receiptFile">选择截图预览</label>
+        <input type="file" id="receiptFile" accept="image/*" hidden />
+      </div>
+      <p class="hint" id="parseResult" role="status"></p>
+      <figure id="receiptFig" hidden>
+        <img id="receiptImg" alt="已选择的小票或付款截图 (仅本机预览)" />
+        <figcaption class="hint">仅本机预览, 不上传。本页没有图片文字识别 (OCR): 请对照截图读出金额填写, 或把截图里的文字复制粘贴到上面的框里。</figcaption>
+      </figure>
+    </details>
+  </section>
+
+  <!-- 2. 汇总 -->
+  <section class="card" id="summaryCard" aria-labelledby="hSum">
+    <h2 id="hSum" class="sr">汇总</h2>
+    <div class="kpis">
+      <div class="kpi" id="kWeek"><span class="k-title">本周支出</span><b class="k-main" id="weekMain">-</b><span class="k-sub" id="weekSub"></span></div>
+      <div class="kpi" id="kMonth"><span class="k-title">本月支出</span><b class="k-main" id="monthMain">-</b><span class="k-sub" id="monthSub"></span></div>
+    </div>
+    <div class="curs" id="curCards"></div>
+    <details class="rates">
+      <summary>汇率折算 (估算, 可改)</summary>
+      <div class="rate-row">
+        <label>1 ¥ = <input id="rateCNY" type="number" step="any" min="0" inputmode="decimal" /> ₩</label>
+        <label>1 $ = <input id="rateUSD" type="number" step="any" min="0" inputmode="decimal" /> ₩</label>
+      </div>
+      <p class="hint">这两个数是占位默认值, 不是实时汇率, 请按你的实际换算改。只影响「折算成 ₩」的合计和图表, 不改原始金额。</p>
+    </details>
+    <p class="hint" id="undatedHint"></p>
+  </section>
+
+  <!-- 3. 3D 分类图 -->
+  <section class="card chart" id="chartCard" aria-labelledby="hChart">
+    <div class="chart-head">
+      <h2 id="hChart">分类占比</h2>
+      <div class="seg small" id="periodSeg" role="radiogroup" aria-label="统计范围"></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="tip" id="tip" hidden></div>
+      <div class="fallback" id="fallback" hidden></div>
+    </div>
+    <p class="hint">拖动旋转, 点柱子只看这一类 (再点取消)。金额按上面的汇率折算成 ₩。</p>
+  </section>
+</main>
+
+<section class="card wide" id="listCard" aria-labelledby="hList">
+  <div class="list-head">
+    <h2 id="hList">明细</h2>
+    <div class="chips small" id="filterSeg" role="radiogroup" aria-label="按类别筛选"></div>
+  </div>
+  <p class="hint" id="listInfo"></p>
+  <ul class="items" id="items"></ul>
+</section>
+
+<section class="card wide" id="dataCard" aria-labelledby="hData">
+  <h2 id="hData">数据 (导出 / 导入 / 示例)</h2>
+  <div class="row wrap">
+    <button class="btn" id="exportXlsx" type="button">导出 Excel (.xlsx)</button>
+    <button class="btn" id="exportCsv" type="button">导出 CSV</button>
+    <label class="btn" for="importFile">导入 .xlsx / .csv</label>
+    <input type="file" id="importFile" accept=".xlsx,.xls,.csv,text/csv" hidden />
+    <button class="btn ghost" id="clearSample2" type="button">清空示例数据</button>
+    <button class="btn ghost" id="restoreSample2" type="button">恢复示例数据</button>
+  </div>
+  <p class="hint">导入和导出都在浏览器里完成, 文件不会上传到任何地方。导入列名: 日期, 名称, 类别, 币种, 实付金额, 返现备注 (导出的文件可直接导回)。</p>
+  <p class="hint" id="importResult" role="status"></p>
+</section>
+
+<footer class="foot">没有广告, 没有账号, 不联网也能用。数据存在这台设备的浏览器里; 清除浏览器数据会丢, 请定期导出备份。</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
