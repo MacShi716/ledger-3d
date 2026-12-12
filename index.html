@@ -8,13 +8,18 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script type="module" crossorigin src="./assets/index-DhAMn0PA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CmlqgnLN.css">
+  <script type="module" crossorigin src="./assets/index-DEwu1ws4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bl8dmItO.css">
 </head>
 <body>
 <header class="top">
   <div class="brand"><img src="./icon.svg" alt="" width="28" height="28" /><span>简单记账</span></div>
-  <span class="pill" id="storeBadge" title="数据只存在这台设备的浏览器里">仅存本机</span>
+  <div class="acct">
+    <span class="pill" id="storeBadge" title="数据只存在这台设备的浏览器里">未登录 (本地预览)</span>
+    <button class="btn small primary" id="loginBtn" type="button">登录 / 注册</button>
+    <button class="btn small ghost" id="pwBtn" type="button" hidden>改密码</button>
+    <button class="btn small ghost" id="logoutBtn" type="button" hidden>退出登录</button>
+  </div>
 </header>
 
 <div id="sampleBar" class="banner" role="status"></div>
@@ -110,14 +115,41 @@
     <button class="btn" id="exportCsv" type="button">导出 CSV</button>
     <label class="btn" for="importFile">导入 .xlsx / .csv</label>
     <input type="file" id="importFile" accept=".xlsx,.xls,.csv,text/csv" hidden />
-    <button class="btn ghost" id="clearSample2" type="button">清空示例数据</button>
-    <button class="btn ghost" id="restoreSample2" type="button">恢复示例数据</button>
+    <button class="btn ghost local-only" id="clearSample2" type="button">清空示例数据</button>
+    <button class="btn ghost local-only" id="restoreSample2" type="button">恢复示例数据</button>
   </div>
-  <p class="hint">导入和导出都在浏览器里完成, 文件不会上传到任何地方。导入列名: 日期, 名称, 类别, 币种, 实付金额, 返现备注 (导出的文件可直接导回)。</p>
+  <p class="hint">导入和导出都在浏览器里完成, 原文件不会上传; 登录后导入的记录会同步到你的云端账号。导入列名: 日期, 名称, 类别, 币种, 实付金额, 返现备注 (导出的文件可直接导回)。</p>
   <p class="hint" id="importResult" role="status"></p>
 </section>
 
-<footer class="foot">没有广告, 没有账号, 不联网也能用。数据存在这台设备的浏览器里; 清除浏览器数据会丢, 请定期导出备份。</footer>
+<footer class="foot">没有广告。不登录: 数据只存在这台设备的浏览器里 (示例数据可随便试)。登录后: 账单按账号存在云端, 只有你自己能看到, 换设备登录也在; 断网时先存本机, 联网后自动补传。建议定期导出 Excel 备份。</footer>
+
+<dialog id="loginDlg" class="dlg" aria-labelledby="lgTitle">
+  <form id="loginForm" autocomplete="on">
+    <h2 id="lgTitle" class="sr">登录或注册</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true">登录</button>
+      <button type="button" role="tab" id="tabReg" aria-selected="false">注册</button>
+    </div>
+    <label class="field">账号名<input id="lgUser" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="80" required /></label>
+    <label class="field">密码<input id="lgPass" name="password" type="password" autocomplete="current-password" maxlength="72" required /></label>
+    <label class="field" id="lgConfirmRow" hidden>再输一次密码<input id="lgConfirm" name="confirm" type="password" autocomplete="new-password" maxlength="72" /></label>
+    <p class="hint" id="lgHint"></p>
+    <p class="err" id="lgErr" role="alert"></p>
+    <div class="row end"><button type="button" class="btn ghost" data-close>取消</button><button type="submit" class="btn primary" id="lgSubmit">登录</button></div>
+  </form>
+</dialog>
+
+<dialog id="pwDlg" class="dlg" aria-labelledby="pwTitle">
+  <form id="pwForm" autocomplete="off">
+    <h2 id="pwTitle">修改密码</h2>
+    <label class="field">当前密码<input id="pwOld" type="password" autocomplete="current-password" maxlength="72" required /></label>
+    <label class="field">新密码 (至少 8 位)<input id="pwNew" type="password" autocomplete="new-password" maxlength="72" required /></label>
+    <label class="field">再输一次新密码<input id="pwConfirm" type="password" autocomplete="new-password" maxlength="72" required /></label>
+    <p class="err" id="pwErr" role="alert"></p>
+    <div class="row end"><button type="button" class="btn ghost" data-close>取消</button><button type="submit" class="btn primary" id="pwSubmit">确认修改</button></div>
+  </form>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
